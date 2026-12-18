@@ -4,13 +4,27 @@
 CareConnect is a web-based healthcare management system designed to make healthcare services more accessible and organized. It provides a platform for managing healthcare-related activities through a user-friendly interface.
 
 ## Technologies Used
-- HTML
-- CSS
+
+**Frontend**
+- HTML5
+- CSS3
 - JavaScript
+
+**Backend**
 - Node.js
 - Express.js
+
+**Database**
 - MySQL
 - XAMPP
+
+**Libraries & Tools**
+- Socket.IO
+- Groq AI SDK
+- JSON Web Token (JWT)
+- BcryptJS
+- Multer
+- dotenv
 
 ## Key Features
 - Healthcare management portal
