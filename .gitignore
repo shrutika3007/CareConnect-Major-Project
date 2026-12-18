@@ -13,3 +13,5 @@ config-xampp-local.js
 *.zip
 
 uploads/
+*.pem
+*.key
