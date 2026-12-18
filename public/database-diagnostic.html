@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Connection Diagnostic Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; }
+        .error { background: #f8d7da; border-color: #f5c6cb; }
+        .warning { background: #fff3cd; border-color: #ffeaa7; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Database Connection Diagnostic Tool</h1>
+        <p>This tool will help identify the exact database connection issue.</p>
+
+        <div class="test-section">
+            <h3>📋 Your Database Configuration</h3>
+            <p><strong>Database:</strong> uvmtgikg_doctordb</p>
+            <p><strong>Username:</strong> uvmtgikg_doctoruser</p>
+            <p><strong>Password:</strong> Doctor@7020</p>
+            <p><strong>Domain:</strong> botdoctor.aimtechs.in</p>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Test 1: Basic Server Response</h3>
+            <p>Check if your Node.js server is responding at all.</p>
+            <button onclick="testServerResponse()">Test Server Response</button>
+            <div id="serverResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Test 2: Database Connection Test</h3>
+            <p>Test different database host configurations.</p>
+            <button onclick="testDatabaseConnection('127.0.0.1')">Test 127.0.0.1 (IPv4)</button>
+            <button onclick="testDatabaseConnection('localhost')">Test localhost</button>
+            <button onclick="testDatabaseConnection('uvmtgikg_doctordb')">Test Database Name as Host</button>
+            <div id="dbResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Test 3: Check Database Tables</h3>
+            <p>Check if database tables exist (if connection works).</p>
+            <button onclick="checkTables()">Check Tables</button>
+            <div id="tablesResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Test 4: Check Users</h3>
+            <p>Check if users exist in database.</p>
+            <button onclick="checkUsers()">Check Users</button>
+            <div id="usersResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Test 5: Create Test User</h3>
+            <p>Try to create a test user to verify database write access.</p>
+            <button onclick="createTestUser()">Create Test User</button>
+            <div id="createUserResult" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Test Results Summary</h3>
+            <div id="summaryResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        let testResults = {};
+
+        async function testServerResponse() {
+            const resultDiv = document.getElementById('serverResult');
+            resultDiv.textContent = 'Testing server response...';
+            
+            try {
+                const response = await fetch('/api/health');
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Server is responding!\nStatus: ${response.status}\nMessage: ${result.message}\nUptime: ${result.uptime}s\nVersion: ${result.version}`;
+                    testResults.server = 'success';
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Server responded with error: ${result.message}`;
+                    testResults.server = 'error';
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Server not responding: ${error.message}`;
+                testResults.server = 'error';
+            }
+            
+            updateSummary();
+        }
+
+        async function testDatabaseConnection(host) {
+            const resultDiv = document.getElementById('dbResult');
+            resultDiv.textContent = `Testing database connection with host: ${host}...`;
+            
+            try {
+                const response = await fetch('/api/test-db-connection', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        host: host,
+                        user: 'uvmtgikg_doctoruser',
+                        password: 'Doctor@7020',
+                        database: 'uvmtgikg_doctordb',
+                        port: 3306
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Database connection successful with ${host}!\nConfig: ${JSON.stringify(result.config, null, 2)}`;
+                    testResults.database = 'success';
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Database connection failed with ${host}:\nError: ${result.message}\nCode: ${result.code}\nErrno: ${result.errno}`;
+                    testResults.database = 'error';
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Database test failed with ${host}: ${error.message}`;
+                testResults.database = 'error';
+            }
+            
+            updateSummary();
+        }
+
+        async function checkTables() {
+            const resultDiv = document.getElementById('tablesResult');
+            resultDiv.textContent = 'Checking database tables...';
+            
+            try {
+                const response = await fetch('/api/check-tables');
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Tables check successful!\n\nExisting Tables: ${result.existingTables.join(', ')}\nMissing Tables: ${result.missingTables.join(', ')}\nAll Tables: ${result.tables.join(', ')}`;
+                    testResults.tables = 'success';
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Tables check failed: ${result.message}`;
+                    testResults.tables = 'error';
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Tables check failed: ${error.message}`;
+                testResults.tables = 'error';
+            }
+            
+            updateSummary();
+        }
+
+        async function checkUsers() {
+            const resultDiv = document.getElementById('usersResult');
+            resultDiv.textContent = 'Checking users in database...';
+            
+            try {
+                const response = await fetch('/api/check-admin');
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Users check successful!\nAdmin exists: ${result.adminExists}\nAdmin users: ${JSON.stringify(result.adminUsers, null, 2)}`;
+                    testResults.users = 'success';
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Users check failed: ${result.message}`;
+                    testResults.users = 'error';
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Users check failed: ${error.message}`;
+                testResults.users = 'error';
+            }
+            
+            updateSummary();
+        }
+
+        async function createTestUser() {
+            const resultDiv = document.getElementById('createUserResult');
+            resultDiv.textContent = 'Creating test user...';
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'testuser_' + Date.now(),
+                        email: 'test@example.com',
+                        password: 'testpassword123',
+                        role: 'patient',
+                        firstName: 'Test',
+                        lastName: 'User',
+                        phone: '1234567890',
+                        address: 'Test Address'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Test user created successfully!\nUser ID: ${result.userId}\nMessage: ${result.message}`;
+                    testResults.createUser = 'success';
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Test user creation failed: ${result.message}`;
+                    testResults.createUser = 'error';
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Test user creation failed: ${error.message}`;
+                testResults.createUser = 'error';
+            }
+            
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const summaryDiv = document.getElementById('summaryResult');
+            let summary = '📊 Test Results Summary:\n\n';
+            
+            const tests = [
+                { key: 'server', name: 'Server Response' },
+                { key: 'database', name: 'Database Connection' },
+                { key: 'tables', name: 'Database Tables' },
+                { key: 'users', name: 'Users Check' },
+                { key: 'createUser', name: 'Create User Test' }
+            ];
+            
+            tests.forEach(test => {
+                const status = testResults[test.key];
+                if (status === 'success') {
+                    summary += `✅ ${test.name}: PASSED\n`;
+                } else if (status === 'error') {
+                    summary += `❌ ${test.name}: FAILED\n`;
+                } else {
+                    summary += `⏳ ${test.name}: NOT TESTED\n`;
+                }
+            });
+            
+            summary += '\n🔧 Troubleshooting Tips:\n';
+            if (testResults.server === 'error') {
+                summary += '• Server not responding: Check if Node.js app is running\n';
+            }
+            if (testResults.database === 'error') {
+                summary += '• Database connection failed: Check credentials and MySQL server\n';
+                summary += '• Try different hosts: 127.0.0.1, localhost, or database name\n';
+            }
+            if (testResults.tables === 'error') {
+                summary += '• Tables missing: Run /api/create-tables endpoint\n';
+            }
+            if (testResults.users === 'error') {
+                summary += '• No users found: Create admin user manually\n';
+            }
+            
+            summaryDiv.textContent = summary;
+        }
+
+        // Auto-run server test on page load
+        window.onload = function() {
+            testServerResponse();
+        };
+    </script>
+</body>
+</html>

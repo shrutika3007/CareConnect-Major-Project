@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Force Stop App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .btn {
+            background: #dc3545;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        .btn:hover {
+            background: #c82333;
+        }
+        .instructions {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 Force Stop Node.js App</h1>
+        <p>Use these methods to force stop your Node.js application when cPanel shows "Can't acquire lock" error.</p>
+        
+        <div class="instructions">
+            <h3>Method 1: Cron Job (Recommended)</h3>
+            <ol>
+                <li>Go to cPanel → <strong>Cron Jobs</strong></li>
+                <li>Add new cron job with command: <code>pkill -f "node.*server.js"</code></li>
+                <li>Set to run <strong>"Once"</strong></li>
+                <li>Save and run immediately</li>
+                <li>Wait 30 seconds, then restart your app</li>
+            </ol>
+        </div>
+
+        <div class="instructions">
+            <h3>Method 2: Process Manager</h3>
+            <ol>
+                <li>Go to cPanel → <strong>Process Manager</strong></li>
+                <li>Find processes with "node" or "server.js"</li>
+                <li>Kill those processes</li>
+                <li>Then restart your Node.js app</li>
+            </ol>
+        </div>
+
+        <div class="instructions">
+            <h3>Method 3: File Manager</h3>
+            <ol>
+                <li>Go to cPanel → <strong>File Manager</strong></li>
+                <li>Navigate to your app folder</li>
+                <li>Create a file named <code>STOP</code> (empty file)</li>
+                <li>Wait 10 seconds</li>
+                <li>Delete the STOP file</li>
+                <li>Try to restart your app</li>
+            </ol>
+        </div>
+
+        <div class="instructions">
+            <h3>Method 4: Contact Support</h3>
+            <p>If none of the above work, contact your hosting provider and ask them to:</p>
+            <ul>
+                <li>Kill all Node.js processes for your account</li>
+                <li>Clear any application locks</li>
+                <li>Restart your Node.js application</li>
+            </ul>
+        </div>
+
+        <button class="btn" onclick="window.location.href='/'">Go to Main App</button>
+        <button class="btn" onclick="window.location.href='/app-control'">App Control Panel</button>
+    </div>
+</body>
+</html>

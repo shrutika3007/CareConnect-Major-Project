@@ -1,0 +1,777 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Medical Portal</title>
+    <link rel="stylesheet" href="/css/output.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* â”€â”€ Blood Bank Tab Styles â”€â”€ */
+        .bb-section {
+            padding: 24px 0;
+        }
+
+        .bb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .bb-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .bb-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .bb-card {
+            background: #fff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: box-shadow 0.2s;
+        }
+
+        .bb-card:hover {
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .bb-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .bb-card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .bb-card-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 14px;
+        }
+
+        .bb-card-meta i {
+            color: #e53e3e;
+            width: 16px;
+        }
+
+        .bb-inv-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            margin-bottom: 14px;
+        }
+
+        .bb-inv-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            padding: 6px 8px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .bb-inv-table td {
+            padding: 5px 8px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #374151;
+        }
+
+        .bb-avail {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .bb-avail.yes {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .bb-avail.no {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .bb-card-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Modal */
+        .bb-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bb-modal-overlay.active {
+            display: flex;
+        }
+
+        .bb-modal {
+            background: #fff;
+            border-radius: 16px;
+            padding: 28px;
+            max-width: 560px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .bb-modal h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+
+        .bb-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .bb-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .bb-form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .bb-form-group label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .bb-form-group input,
+        .bb-form-group textarea {
+            padding: 9px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .bb-form-group input:focus,
+        .bb-form-group textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .bb-inv-edit {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .bb-inv-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bb-inv-row label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #374151;
+            width: 42px;
+        }
+
+        .bb-inv-row input[type=number] {
+            width: 80px;
+            padding: 6px 10px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 0.88rem;
+        }
+
+        .bb-modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-red {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .btn-red:hover {
+            background: #dc2626;
+        }
+
+        .btn-blue {
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .btn-blue:hover {
+            background: #2563eb;
+        }
+
+        .btn-gray {
+            background: #f1f5f9;
+            color: #374151;
+            border: 1px solid #e2e8f0;
+            padding: 9px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .btn-gray:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-sm.edit {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .btn-sm.edit:hover {
+            background: #bfdbfe;
+        }
+
+        .btn-sm.inv {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-sm.inv:hover {
+            background: #fde68a;
+        }
+
+        .btn-sm.del {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-sm.del:hover {
+            background: #fecaca;
+        }
+
+        .bb-empty {
+            text-align: center;
+            padding: 60px;
+            color: #94a3b8;
+        }
+
+        .bb-empty i {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="admin-container">
+        <!-- Mobile Navigation -->
+        <nav class="nav-mobile">
+            <div class="flex items-center justify-between p-4">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-user-shield text-2xl text-primary-600"></i>
+                    <h2 class="text-xl font-bold text-gray-800">Admin Dashboard</h2>
+                </div>
+                <div class="hamburger" onclick="toggleMobileMenu()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+            <div class="mobile-menu" id="mobileMenu">
+                <div class="p-4 border-t border-gray-200">
+                    <div class="flex items-center gap-3 mb-4 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-10 h-10 bg-primary-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-shield text-white"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800" id="adminNameMobile">Admin</p>
+                            <p class="text-sm text-gray-500">Administrator</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="btn-secondary w-full flex items-center justify-center gap-2">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Desktop Navigation -->
+        <nav class="admin-nav nav-desktop">
+            <div class="nav-header">
+                <i class="fas fa-user-shield"></i>
+                <h2>Admin Dashboard</h2>
+            </div>
+            <div class="nav-user">
+                <span id="adminName">Admin</span>
+                <button onclick="logout()" class="btn btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </nav>
+
+        <div class="admin-content">
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-icon pending">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="pendingCount">0</h3>
+                        <p>Pending Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon doctors">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="doctorsCount">0</h3>
+                        <p>Approved Doctors</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon patients">
+                        <i class="fas fa-user-injured"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="patientsCount">0</h3>
+                        <p>Approved Patients</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon rejected">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="rejectedCount">0</h3>
+                        <p>Rejected Users</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="showTab('pending', this)">
+                    <i class="fas fa-clock"></i> Pending Users
+                </button>
+                <button class="tab-btn" onclick="showTab('all', this)">
+                    <i class="fas fa-users"></i> All Users
+                </button>
+                <button class="tab-btn" onclick="showTab('bloodbank', this)">
+                    <i class="fas fa-tint"></i> Blood Banks
+                </button>
+            </div>
+
+            <!-- Users Section -->
+            <div id="userSection">
+                <div class="admin-actions">
+                    <button onclick="bulkApprove()" class="btn btn-success" id="bulkApproveBtn" style="display: none;">
+                        <i class="fas fa-check"></i> Approve Selected
+                    </button>
+                    <button onclick="bulkReject()" class="btn btn-warning" id="bulkRejectBtn" style="display: none;">
+                        <i class="fas fa-times"></i> Reject Selected
+                    </button>
+                </div>
+                <div class="users-table-container">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Phone</th>
+                                <th>Specialization</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Blood Banks Section -->
+            <div id="bloodBankSection" style="display:none;" class="bb-section">
+                <div class="bb-header">
+                    <h2><i class="fas fa-tint" style="color:#ef4444;"></i> Blood Banks Management</h2>
+                    <button class="btn-blue" onclick="openAddBankModal()">
+                        <i class="fas fa-plus"></i> Add Blood Bank
+                    </button>
+                </div>
+                <div class="bb-grid" id="bbGrid">
+                    <div class="bb-empty"><i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- â”€â”€ Add / Edit Bank Modal â”€â”€ -->
+    <div class="bb-modal-overlay" id="bankModal">
+        <div class="bb-modal">
+            <h3 id="bankModalTitle">Add Blood Bank</h3>
+            <input type="hidden" id="bankEditId">
+            <div class="bb-form-grid">
+                <div class="bb-form-group full">
+                    <label>Bank Name *</label>
+                    <input type="text" id="bbName" placeholder="e.g. City Blood Bank">
+                </div>
+                <div class="bb-form-group full">
+                    <label>Address *</label>
+                    <textarea id="bbAddress" rows="2" placeholder="Street address"></textarea>
+                </div>
+                <div class="bb-form-group">
+                    <label>City</label>
+                    <input type="text" id="bbCity" placeholder="City">
+                </div>
+                <div class="bb-form-group">
+                    <label>State</label>
+                    <input type="text" id="bbState" placeholder="State">
+                </div>
+                <div class="bb-form-group">
+                    <label>Phone *</label>
+                    <input type="text" id="bbPhone" placeholder="Phone number">
+                </div>
+                <div class="bb-form-group">
+                    <label>Email</label>
+                    <input type="email" id="bbEmail" placeholder="Email (optional)">
+                </div>
+            </div>
+            <div class="bb-modal-actions">
+                <button class="btn-gray" onclick="closeBankModal()">Cancel</button>
+                <button class="btn-blue" onclick="saveBankDetails()">
+                    <i class="fas fa-save"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- â”€â”€ Inventory Edit Modal â”€â”€ -->
+    <div class="bb-modal-overlay" id="invModal">
+        <div class="bb-modal">
+            <h3 id="invModalTitle">Update Blood Inventory</h3>
+            <input type="hidden" id="invBankId">
+            <p style="color:#64748b;font-size:0.85rem;margin-bottom:16px;">Enter 0 to mark as unavailable.</p>
+            <div class="bb-inv-edit" id="invEditGrid"></div>
+            <div class="bb-modal-actions">
+                <button class="btn-gray" onclick="closeInvModal()">Cancel</button>
+                <button class="btn-blue" onclick="saveInventory()">
+                    <i class="fas fa-save"></i> Save Inventory
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="messageContent"></div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+    <script src="/js/responsive-enhancements.js"></script>
+    <script>
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // ADMIN TAB SWITCHING
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        function showTab(tabName, btn) {
+            // Update button styles
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const userSection = document.getElementById('userSection');
+            const bbSection = document.getElementById('bloodBankSection');
+
+            if (tabName === 'bloodbank') {
+                userSection.style.display = 'none';
+                bbSection.style.display = 'block';
+                loadBloodBanks();
+            } else {
+                userSection.style.display = 'block';
+                bbSection.style.display = 'none';
+                // Update the currentTab variable from admin.js so loadUsers() hits the right endpoint
+                currentTab = tabName;
+                loadUsers();
+            }
+        }
+
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        // BLOOD BANK MANAGEMENT
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+
+        async function loadBloodBanks() {
+            try {
+                const res = await fetch('/api/blood-bank/all');
+                const data = await res.json();
+                renderBBGrid(data.banks || []);
+            } catch (e) {
+                document.getElementById('bbGrid').innerHTML = '<div class="bb-empty"><i class="fas fa-exclamation-triangle"></i><p>Failed to load blood banks</p></div>';
+            }
+        }
+
+        function renderBBGrid(banks) {
+            const grid = document.getElementById('bbGrid');
+            if (!banks.length) {
+                grid.innerHTML = '<div class="bb-empty"><i class="fas fa-tint"></i><p>No blood banks yet. Click "Add Blood Bank" to get started.</p></div>';
+                return;
+            }
+            grid.innerHTML = banks.map(bank => `
+                <div class="bb-card">
+                    <div class="bb-card-header">
+                        <div class="bb-card-title"><i class="fas fa-tint" style="color:#ef4444;margin-right:6px;"></i>${escHtml(bank.name)}</div>
+                    </div>
+                    <div class="bb-card-meta">
+                        <span><i class="fas fa-map-marker-alt"></i> ${escHtml(bank.address)}${bank.city ? ', ' + escHtml(bank.city) : ''}</span>
+                        <span><i class="fas fa-phone"></i> ${escHtml(bank.phone)}</span>
+                        ${bank.email ? `<span><i class="fas fa-envelope"></i> ${escHtml(bank.email)}</span>` : ''}
+                    </div>
+                    <table class="bb-inv-table">
+                        <thead><tr><th>Blood Group</th><th>Units</th><th>Status</th></tr></thead>
+                        <tbody>
+                            ${(bank.inventory || []).map(inv => `
+                                <tr>
+                                    <td><strong>${inv.blood_group}</strong></td>
+                                    <td>${inv.quantity}</td>
+                                    <td><span class="bb-avail ${inv.is_available ? 'yes' : 'no'}">${inv.is_available ? 'Available' : 'Unavailable'}</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div class="bb-card-actions">
+                        <button class="btn-sm edit" onclick="openEditBankModal(${bank.id}, '${escJs(bank.name)}', '${escJs(bank.address)}', '${escJs(bank.city)}', '${escJs(bank.state)}', '${escJs(bank.phone)}', '${escJs(bank.email)}')">
+                            <i class="fas fa-edit"></i> Edit Details
+                        </button>
+                        <button class="btn-sm inv" onclick="openInvModal(${bank.id}, '${escJs(bank.name)}', ${JSON.stringify(bank.inventory).replace(/"/g, '&quot;')})">
+                            <i class="fas fa-vials"></i> Update Inventory
+                        </button>
+                        <button class="btn-sm del" onclick="deleteBloodBank(${bank.id}, '${escJs(bank.name)}')">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // â”€â”€ Add Bank Modal â”€â”€
+        function openAddBankModal() {
+            document.getElementById('bankModalTitle').textContent = 'Add Blood Bank';
+            document.getElementById('bankEditId').value = '';
+            ['bbName', 'bbAddress', 'bbCity', 'bbState', 'bbPhone', 'bbEmail'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('bankModal').classList.add('active');
+        }
+
+        function openEditBankModal(id, name, address, city, state, phone, email) {
+            document.getElementById('bankModalTitle').textContent = 'Edit Blood Bank';
+            document.getElementById('bankEditId').value = id;
+            document.getElementById('bbName').value = name;
+            document.getElementById('bbAddress').value = address;
+            document.getElementById('bbCity').value = city;
+            document.getElementById('bbState').value = state;
+            document.getElementById('bbPhone').value = phone;
+            document.getElementById('bbEmail').value = email;
+            document.getElementById('bankModal').classList.add('active');
+        }
+
+        function closeBankModal() {
+            document.getElementById('bankModal').classList.remove('active');
+        }
+
+        async function saveBankDetails() {
+            const id = document.getElementById('bankEditId').value;
+            const payload = {
+                name: document.getElementById('bbName').value.trim(),
+                address: document.getElementById('bbAddress').value.trim(),
+                city: document.getElementById('bbCity').value.trim(),
+                state: document.getElementById('bbState').value.trim(),
+                phone: document.getElementById('bbPhone').value.trim(),
+                email: document.getElementById('bbEmail').value.trim(),
+            };
+            if (!payload.name || !payload.address || !payload.phone) {
+                alert('Name, address, and phone are required.');
+                return;
+            }
+            try {
+                const token = sessionStorage.getItem('token');
+                const url = id ? `/api/blood-bank/${id}` : '/api/blood-bank/add';
+                const method = id ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeBankModal();
+                    loadBloodBanks();
+                    showMessage(data.message, 'success');
+                } else {
+                    alert(data.message);
+                }
+            } catch (e) {
+                alert('Network error. Please try again.');
+            }
+        }
+
+        // â”€â”€ Inventory Modal â”€â”€
+        function openInvModal(bankId, bankName, inventoryJson) {
+            document.getElementById('invModalTitle').textContent = `Update Inventory â€” ${bankName}`;
+            document.getElementById('invBankId').value = bankId;
+            let inv = inventoryJson;
+            if (typeof inv === 'string') inv = JSON.parse(inv.replace(/&quot;/g, '"'));
+            const grid = document.getElementById('invEditGrid');
+            grid.innerHTML = BLOOD_GROUPS.map(g => {
+                const item = (inv || []).find(i => i.blood_group === g) || { quantity: 0 };
+                return `
+                    <div class="bb-inv-row">
+                        <label>${g}</label>
+                        <input type="number" min="0" id="inv_${g.replace('+', 'p').replace('-', 'm')}" value="${item.quantity}" placeholder="0">
+                        <span style="font-size:0.78rem;color:#94a3b8;">units</span>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('invModal').classList.add('active');
+        }
+
+        function closeInvModal() {
+            document.getElementById('invModal').classList.remove('active');
+        }
+
+        async function saveInventory() {
+            const bankId = document.getElementById('invBankId').value;
+            const inventory = BLOOD_GROUPS.map(g => ({
+                blood_group: g,
+                quantity: parseInt(document.getElementById('inv_' + g.replace('+', 'p').replace('-', 'm')).value) || 0
+            }));
+            try {
+                const token = sessionStorage.getItem('token');
+                const res = await fetch(`/api/blood-bank/${bankId}/inventory`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ inventory })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeInvModal();
+                    loadBloodBanks();
+                    showMessage(data.message, 'success');
+                } else {
+                    alert(data.message);
+                }
+            } catch (e) {
+                alert('Network error.');
+            }
+        }
+
+        async function deleteBloodBank(bankId, bankName) {
+            if (!confirm(`Delete "${bankName}"? This will also remove all its inventory. This cannot be undone.`)) return;
+            try {
+                const token = sessionStorage.getItem('token');
+                const res = await fetch(`/api/blood-bank/${bankId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    loadBloodBanks();
+                    showMessage(data.message, 'success');
+                } else {
+                    alert(data.message);
+                }
+            } catch (e) {
+                alert('Network error.');
+            }
+        }
+
+        // â”€â”€ Utilities â”€â”€
+        function escHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function escJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+        // Mobile menu
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+            document.querySelector('.hamburger').classList.toggle('active');
+        }
+        document.addEventListener('click', function (e) {
+            const navMobile = document.querySelector('.nav-mobile');
+            if (navMobile && !navMobile.contains(e.target)) {
+                document.getElementById('mobileMenu')?.classList.remove('active');
+                document.querySelector('.hamburger')?.classList.remove('active');
+            }
+        });
+        function updateMobileAdminName(name) {
+            const el = document.getElementById('adminNameMobile');
+            if (el) el.textContent = name;
+        }
+    </script>
+</body>
+
+</html>

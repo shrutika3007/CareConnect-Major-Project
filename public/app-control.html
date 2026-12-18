@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Control Panel</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .control-panel {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .control-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .control-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .control-header p {
+            color: #666;
+        }
+        
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .control-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn-stop {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-stop:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .btn-restart {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-restart:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+        
+        .btn-status {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-status:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+        
+        .btn-home {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-home:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .status-display {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .status-running {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status-stopped {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-unknown {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .instructions {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ul {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="control-panel">
+            <div class="control-header">
+                <h1><i class="fas fa-cogs"></i> App Control Panel</h1>
+                <p>Manage your Medical Portal application</p>
+            </div>
+            
+            <div class="control-buttons">
+                <button class="control-btn btn-status" onclick="checkAppStatus()">
+                    <i class="fas fa-info-circle"></i>
+                    Check App Status
+                </button>
+                
+                <button class="control-btn btn-stop" onclick="stopApp()">
+                    <i class="fas fa-stop"></i>
+                    Stop Application
+                </button>
+                
+                <button class="control-btn btn-restart" onclick="restartApp()">
+                    <i class="fas fa-redo"></i>
+                    Restart Application
+                </button>
+                
+                <a href="/" class="control-btn btn-home">
+                    <i class="fas fa-home"></i>
+                    Go to Main App
+                </a>
+            </div>
+            
+            <div id="statusDisplay" class="status-display" style="display: none;">
+                <!-- Status will be displayed here -->
+            </div>
+            
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> Instructions:</h3>
+                <ul>
+                    <li><strong>Check Status:</strong> See if your app is currently running</li>
+                    <li><strong>Stop App:</strong> Gracefully stop the application (use this to release the lock)</li>
+                    <li><strong>Restart App:</strong> Stop and start the application</li>
+                    <li><strong>Go to Main App:</strong> Access your Medical Portal</li>
+                </ul>
+                
+                <h4 style="margin-top: 20px; color: #dc3545;">⚠️ If you get "Can't acquire lock" error:</h4>
+                <ol style="color: #666;">
+                    <li>Click "Stop Application" first</li>
+                    <li>Wait 10-15 seconds</li>
+                    <li>Then try "Restart Application"</li>
+                    <li>Or restart from cPanel Node.js selector</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="messageContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Check app status
+        async function checkAppStatus() {
+            try {
+                const response = await fetch('/api/health');
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus('Application is running', 'running');
+                } else {
+                    showStatus('Application status unknown', 'unknown');
+                }
+            } catch (error) {
+                showStatus('Application is not responding (likely stopped)', 'stopped');
+            }
+        }
+        
+        // Stop app
+        async function stopApp() {
+            if (!confirm('Are you sure you want to stop the application? This will make the app unavailable.')) {
+                return;
+            }
+            
+            try {
+                // Try to send a stop signal (this won't actually stop the app, but gives user feedback)
+                const response = await fetch('/api/health');
+                
+                showMessage(`
+                    <h3>App Stop Requested</h3>
+                    <p>To actually stop the app:</p>
+                    <ol>
+                        <li>Go to your cPanel</li>
+                        <li>Find "Node.js Selector"</li>
+                        <li>Click "Stop App" for your application</li>
+                        <li>Wait 10-15 seconds</li>
+                        <li>Then click "Start App" to restart</li>
+                    </ol>
+                    <p><strong>Note:</strong> This page cannot directly stop the Node.js app for security reasons.</p>
+                `, 'info');
+                
+            } catch (error) {
+                showMessage('App appears to be stopped already.', 'info');
+            }
+        }
+        
+        // Restart app
+        async function restartApp() {
+            if (!confirm('Are you sure you want to restart the application?')) {
+                return;
+            }
+            
+            showMessage(`
+                <h3>App Restart Instructions</h3>
+                <p>To restart your application:</p>
+                <ol>
+                    <li>Go to your cPanel</li>
+                    <li>Find "Node.js Selector"</li>
+                    <li>Click "Stop App" for your application</li>
+                    <li>Wait 10-15 seconds</li>
+                    <li>Click "Start App" to restart</li>
+                </ol>
+                <p><strong>Note:</strong> This page cannot directly restart the Node.js app for security reasons.</p>
+            `, 'info');
+        }
+        
+        // Show status
+        function showStatus(message, type) {
+            const statusDisplay = document.getElementById('statusDisplay');
+            statusDisplay.className = `status-display status-${type}`;
+            statusDisplay.innerHTML = `
+                <i class="fas fa-${type === 'running' ? 'check-circle' : type === 'stopped' ? 'times-circle' : 'question-circle'}"></i>
+                ${message}
+            `;
+            statusDisplay.style.display = 'block';
+        }
+        
+        // Show message modal
+        function showMessage(message, type = 'info') {
+            const messageModal = document.getElementById('messageModal');
+            const messageContent = document.getElementById('messageContent');
+            
+            messageContent.innerHTML = `
+                <div class="message ${type}">
+                    ${message}
+                </div>
+            `;
+            messageModal.style.display = 'block';
+        }
+        
+        // Close modal
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageModal = document.getElementById('messageModal');
+            const closeModal = document.querySelector('.close');
+            
+            closeModal.addEventListener('click', function() {
+                messageModal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target === messageModal) {
+                    messageModal.style.display = 'none';
+                }
+            });
+            
+            // Auto-check status on page load
+            checkAppStatus();
+        });
+    </script>
+</body>
+</html>

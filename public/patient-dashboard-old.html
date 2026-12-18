@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - MediCare Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8fafc;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 20px rgba(15, 76, 117, 0.15);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-info h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header-info p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+            background: white;
+            padding: 8px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            color: #4a5568;
+            white-space: nowrap;
+            min-width: fit-content;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #0f4c75 0%, #3282b8 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(15, 76, 117, 0.3);
+        }
+
+        .nav-tab:hover:not(.active) {
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.appointments {
+            background: linear-gradient(135deg, #38b2ac 0%, #319795 100%);
+        }
+
+        .stat-icon.upcoming {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .stat-icon.records {
+            background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
+        }
+
+        .stat-icon.files {
+            background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+        }
+
+        .stat-content h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .stat-content p {
+            color: #718096;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .table-header {
+            padding: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f7fafc;
+        }
+
+        .table-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: #f7fafc;
+            padding: 16px 24px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table td {
+            padding: 16px 24px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #2d3748;
+        }
+
+        .table tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-scheduled {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .status-confirmed {
+            background: #c6f6d5;
+            color: #2f855a;
+        }
+
+        .status-completed {
+            background: #bee3f8;
+            color: #2b6cb0;
+        }
+
+        .status-cancelled {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: #3282b8;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0f4c75;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: #38a169;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2f855a;
+            transform: translateY(-1px);
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #dd6b20;
+            transform: translateY(-1px);
+        }
+
+        /* Forms */
+        .form-section {
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3282b8;
+            box-shadow: 0 0 0 3px rgba(50, 130, 184, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Doctor Details Card */
+        .doctor-details-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 24px;
+            color: white;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+        }
+
+        .doctor-details-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .doctor-info h4 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .doctor-info p {
+            margin: 4px 0 0 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .doctor-details-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .detail-row i {
+            width: 16px;
+            opacity: 0.8;
+        }
+
+        /* File Upload Styles */
+        .file-upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            background: #f7fafc;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .file-upload-area.dragover {
+            border-color: #667eea;
+            background: #e6fffa;
+        }
+
+        .file-upload-content i {
+            font-size: 2.5rem;
+            color: #a0aec0;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .file-upload-content p {
+            margin: 0 0 8px 0;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .file-upload-link {
+            color: #667eea;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .file-upload-content small {
+            color: #718096;
+            font-size: 0.8rem;
+        }
+
+        .selected-files-list {
+            margin-top: 16px;
+            padding: 16px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .selected-files-list h5 {
+            margin: 0 0 12px 0;
+            color: #2d3748;
+            font-size: 0.9rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .file-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: white;
+        }
+
+        .file-icon.pdf { background: #e53e3e; }
+        .file-icon.image { background: #38a169; }
+        .file-icon.doc { background: #3182ce; }
+
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-name {
+            font-weight: 500;
+            color: #2d3748;
+            font-size: 0.9rem;
+        }
+
+        .file-size {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .remove-file {
+            background: none;
+            border: none;
+            color: #e53e3e;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .remove-file:hover {
+            background: #fed7d7;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 24px;
+            color: #718096;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: #cbd5e0;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            color: #4a5568;
+        }
+
+        /* Profile Cards */
+        .profile-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .profile-card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .profile-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .profile-card-icon.info {
+            background: linear-gradient(135deg, #38b2ac 0%, #319795 100%);
+        }
+
+        .profile-card-icon.edit {
+            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .profile-card-icon.security {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+        }
+
+        .profile-card-content h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .profile-card-content p {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        .profile-card-content .value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .profile-card-content .label {
+            font-size: 0.8rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* File Upload */
+        .file-upload-area {
+            border: 2px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            background: #f7fafc;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: #3282b8;
+            background: #edf2f7;
+        }
+
+        .file-upload-area.dragover {
+            border-color: #3282b8;
+            background: #bee3f8;
+        }
+
+        .file-upload-icon {
+            font-size: 3rem;
+            color: #cbd5e0;
+            margin-bottom: 16px;
+        }
+
+        .file-upload-text {
+            color: #4a5568;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .file-upload-hint {
+            color: #718096;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            .header-right {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .main-container {
+                padding: 16px;
+            }
+
+            .nav-tabs {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            .table {
+                min-width: 600px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid #3282b8;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-user-injured"></i>
+                </div>
+                <div class="header-info">
+                    <h1>Patient Dashboard</h1>
+                    <p>Welcome back, <span id="patientName">Patient</span></p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-injured"></i>
+                        </div>
+                        <div>
+                        <div id="userName">Patient</div>
+                        <div style="font-size: 0.8rem; opacity: 0.8;">Patient</div>
+                        </div>
+                    </div>
+                <a href="#" onclick="logout()" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                </a>
+                </div>
+            </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('overview')">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Overview
+                </button>
+            <button class="nav-tab" onclick="showTab('profile')">
+                    <i class="fas fa-user-circle"></i>
+                    My Profile
+                </button>
+            <button class="nav-tab" onclick="showTab('appointments')">
+                    <i class="fas fa-calendar-alt"></i>
+                    My Appointments
+                </button>
+            <button class="nav-tab" onclick="showTab('book')">
+                    <i class="fas fa-calendar-plus"></i>
+                    Book Appointment
+                </button>
+            <button class="nav-tab" onclick="showTab('upload')">
+                    <i class="fas fa-upload"></i>
+                Upload Files
+                </button>
+            </div>
+
+            <!-- Overview Tab -->
+        <div id="overview-tab" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon appointments">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="totalAppointments">0</h3>
+                            <p>Total Appointments</p>
+                        </div>
+                        </div>
+                        </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon upcoming">
+                            <i class="fas fa-calendar-day"></i>
+                    </div>
+                        <div class="stat-content">
+                            <h3 id="upcomingAppointments">0</h3>
+                            <p>Upcoming Appointments</p>
+                </div>
+            </div>
+                </div>
+                        <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon records">
+                            <i class="fas fa-file-medical"></i>
+                            </div>
+                        <div class="stat-content">
+                            <h3 id="medicalRecords">0</h3>
+                            <p>Medical Records</p>
+                            </div>
+                        </div>
+                </div>
+                        <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon files">
+                            <i class="fas fa-file-upload"></i>
+                            </div>
+                        <div class="stat-content">
+                            <h3 id="uploadedFiles">0</h3>
+                            <p>Uploaded Files</p>
+                        </div>
+                    </div>
+                            </div>
+                        </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>
+                        <i class="fas fa-calendar-day"></i>
+                        Upcoming Appointments
+                    </h3>
+                            </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Date & Time</th>
+                            <th>Status</th>
+                            <th>Reason</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="upcomingAppointmentsTable">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <i class="fas fa-calendar-plus"></i>
+                                <h3>No upcoming appointments</h3>
+                                <p>Book an appointment to get started!</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                            </div>
+                        </div>
+
+        <!-- Profile Tab -->
+        <div id="profile-tab" class="content-section">
+            <div class="profile-cards">
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon info">
+                            <i class="fas fa-user"></i>
+                            </div>
+                        <div class="profile-card-content">
+                            <h3>Personal Information</h3>
+                            <p>Your basic profile details</p>
+                            </div>
+                        </div>
+                    <div class="profile-card-content">
+                        <div class="value" id="patientIdProfile">-</div>
+                        <div class="label">Patient ID</div>
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <div class="value" id="emailProfile">-</div>
+                        <div class="label">Email Address</div>
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <div class="value" id="phoneProfile">-</div>
+                        <div class="label">Phone Number</div>
+                    </div>
+                    <div style="margin-top: 16px;">
+                        <div class="value" id="memberSinceProfile">-</div>
+                        <div class="label">Member Since</div>
+                    </div>
+                    </div>
+
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon edit">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <div class="profile-card-content">
+                            <h3>Edit Profile</h3>
+                            <p>Update your personal information</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="showEditProfile()" style="width: 100%; padding: 12px;">
+                        <i class="fas fa-edit"></i>
+                        Edit Profile
+                    </button>
+                        </div>
+                        
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon security">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="profile-card-content">
+                            <h3>Security Settings</h3>
+                            <p>Manage your password and security</p>
+                        </div>
+                        </div>
+                    <button class="btn btn-warning" onclick="showSecuritySettings()" style="width: 100%; padding: 12px;">
+                        <i class="fas fa-shield-alt"></i>
+                        Security Settings
+                    </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments Tab -->
+        <div id="appointments-tab" class="content-section">
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>
+                        <i class="fas fa-calendar-alt"></i>
+                        All My Appointments
+                    </h3>
+                    </div>
+                <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Doctor</th>
+                            <th>Date & Time</th>
+                                <th>Status</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                    <tbody id="allAppointmentsTable">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <i class="fas fa-calendar-plus"></i>
+                                <h3>No appointments found</h3>
+                                <p>Your appointment history will appear here</p>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Book Appointment Tab -->
+        <div id="book-tab" class="content-section">
+            <div class="form-section">
+                <h3 style="margin-bottom: 24px; color: #2d3748;">
+                    <i class="fas fa-calendar-plus"></i>
+                    Book New Appointment
+                </h3>
+                <form id="appointmentForm">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                            <div class="form-group">
+                            <label class="form-label">Doctor</label>
+                            <select class="form-input" id="appointmentDoctor" required onchange="showDoctorDetails()">
+                                <option value="">Select Doctor</option>
+                                    </select>
+                                </div>
+                        <div class="form-group">
+                            <label class="form-label">Preferred Date</label>
+                            <input type="date" class="form-input" id="appointmentDate" required>
+                        </div>
+                            </div>
+
+                    <!-- Doctor Details Card -->
+                    <div id="doctorDetailsCard" class="doctor-details-card" style="display: none; margin-bottom: 24px;">
+                        <div class="doctor-details-header">
+                            <div class="doctor-avatar">
+                                <i class="fas fa-user-md"></i>
+                                </div>
+                            <div class="doctor-info">
+                                <h4 id="selectedDoctorName">Dr. Name</h4>
+                                <p id="selectedDoctorSpecialization">Specialization</p>
+                            </div>
+                        </div>
+                        <div class="doctor-details-content">
+                            <div class="detail-row">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span id="selectedDoctorAddress">Address</span>
+                            </div>
+                            <div class="detail-row">
+                                <i class="fas fa-phone"></i>
+                                <span id="selectedDoctorPhone">Phone</span>
+                            </div>
+                            <div class="detail-row">
+                                <i class="fas fa-envelope"></i>
+                                <span id="selectedDoctorEmail">Email</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                            <div class="form-group">
+                            <label class="form-label">Preferred Time</label>
+                            <select class="form-input" id="appointmentTime" required>
+                                <option value="">Select Time</option>
+                                <option value="09:00">9:00 AM</option>
+                                <option value="10:00">10:00 AM</option>
+                                <option value="11:00">11:00 AM</option>
+                                <option value="14:00">2:00 PM</option>
+                                <option value="15:00">3:00 PM</option>
+                                <option value="16:00">4:00 PM</option>
+                            </select>
+                                </div>
+                        <div class="form-group">
+                            <label class="form-label">Appointment Type</label>
+                            <select class="form-input" id="appointmentType" required>
+                                <option value="">Select Type</option>
+                                <option value="consultation">Consultation</option>
+                                <option value="follow-up">Follow-up</option>
+                                <option value="emergency">Emergency</option>
+                                <option value="routine">Routine Check-up</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason for Appointment</label>
+                        <textarea class="form-input form-textarea" id="appointmentReason" placeholder="Please describe your symptoms or reason for the appointment..." required></textarea>
+                            </div>
+
+                    <!-- File Upload Section -->
+                            <div class="form-group">
+                        <label class="form-label">Attach Medical Reports (Optional)</label>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <div class="file-upload-content">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Drag & drop files here or <span class="file-upload-link">browse</span></p>
+                                <small>Supported formats: PDF, JPG, PNG, DOC, DOCX (Max 10MB each)</small>
+                                </div>
+                            <input type="file" id="appointmentFiles" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" style="display: none;">
+                        </div>
+                        <div id="selectedFilesList" class="selected-files-list" style="display: none;">
+                            <h5>Selected Files:</h5>
+                            <div id="filesList"></div>
+                            </div>
+                        </div>
+
+                    <button type="submit" class="btn btn-primary" style="padding: 12px 24px; font-size: 1rem;">
+                            <i class="fas fa-calendar-plus"></i>
+                            Book Appointment
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        <!-- Upload Files Tab -->
+        <div id="upload-tab" class="content-section">
+            <div class="form-section">
+                <h3 style="margin-bottom: 24px; color: #2d3748;">
+                    <i class="fas fa-file-upload"></i>
+                    Upload Medical Files
+                </h3>
+                
+                <div class="file-upload-area" onclick="document.getElementById('fileInput').click()">
+                    <div class="file-upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="file-upload-text">Click to upload or drag and drop</div>
+                    <div class="file-upload-hint">PDF, DOC, DOCX, JPG, PNG (Max 10MB)</div>
+                        </div>
+                        
+                <input type="file" id="fileInput" style="display: none;" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                
+                <div style="margin-top: 24px;">
+                        <div class="form-group">
+                        <label class="form-label">File Category</label>
+                        <select class="form-input" id="fileCategory">
+                                <option value="blood_report">Blood Report</option>
+                                <option value="xray">X-Ray</option>
+                            <option value="scan">Scan</option>
+                                <option value="prescription">Prescription</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                        <label class="form-label">Description (Optional)</label>
+                        <textarea class="form-input form-textarea" id="fileDescription" placeholder="Add a description for this file..."></textarea>
+                        </div>
+                    <button type="button" class="btn btn-success" onclick="uploadFiles()" style="padding: 12px 24px; font-size: 1rem;">
+                        <i class="fas fa-upload"></i>
+                        Upload Files
+                        </button>
+                    </div>
+                </div>
+                
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>
+                        <i class="fas fa-file-alt"></i>
+                        Uploaded Files
+                    </h3>
+                    </div>
+                <table class="table">
+                        <thead>
+                            <tr>
+                            <th>File Name</th>
+                            <th>Category</th>
+                            <th>Upload Date</th>
+                            <th>Size</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                    <tbody id="uploadedFilesTable">
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <i class="fas fa-file-upload"></i>
+                                <h3>No files uploaded</h3>
+                                <p>Upload your medical files above</p>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    <script>
+        // Global variables
+        let currentTab = 'overview';
+        let patientData = null;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthentication();
+            loadPatientProfile();
+            loadDashboardData();
+        });
+
+        // Check authentication
+        function checkAuthentication() {
+            const token = sessionStorage.getItem('token');
+            const user = sessionStorage.getItem('user');
+            
+            if (!token || !user) {
+                window.location.href = '/';
+                return;
+            }
+
+            const userData = JSON.parse(user);
+            if (userData.role !== 'patient') {
+                window.location.href = '/';
+                return;
+            }
+
+            patientData = userData;
+            updateUserInfo();
+        }
+
+        // Update user information in header
+        function updateUserInfo() {
+            if (patientData) {
+                document.getElementById('patientName').textContent = `${patientData.firstName} ${patientData.lastName}`;
+                document.getElementById('userName').textContent = `${patientData.firstName} ${patientData.lastName}`;
+            }
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            currentTab = tabName;
+            
+            // Hide all content sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected content section
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Add active class to selected tab
+            event.target.classList.add('active');
+            
+            // Load tab-specific data
+            loadTabData(tabName);
+        }
+
+        // Load tab-specific data
+        function loadTabData(tabName) {
+            switch(tabName) {
+                case 'overview':
+                    loadOverviewData();
+                    break;
+                case 'profile':
+                    loadProfileData();
+                    break;
+                case 'appointments':
+                    loadAppointments();
+                    break;
+                case 'book':
+                    loadDoctors();
+                    break;
+                case 'upload':
+                    loadUploadedFiles();
+                    break;
+            }
+        }
+
+        // Load patient profile data
+        async function loadPatientProfile() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/auth/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    const user = result.user;
+                    
+                    // Update profile information
+                    document.getElementById('patientIdProfile').textContent = user.id;
+                    document.getElementById('emailProfile').textContent = user.email;
+                    document.getElementById('phoneProfile').textContent = user.phone || 'Not provided';
+                    document.getElementById('memberSinceProfile').textContent = new Date(user.createdAt).toLocaleDateString();
+                }
+            } catch (error) {
+                console.error('Error loading patient profile:', error);
+            }
+        }
+
+        // Load dashboard overview data
+        async function loadOverviewData() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/patient/dashboard-stats', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    updateStats(result.stats);
+                    loadUpcomingAppointments();
+                }
+            } catch (error) {
+                console.error('Error loading overview data:', error);
+            }
+        }
+
+        // Update statistics
+        function updateStats(stats) {
+            document.getElementById('totalAppointments').textContent = stats.totalAppointments || 0;
+            document.getElementById('upcomingAppointments').textContent = stats.upcomingAppointments || 0;
+            document.getElementById('medicalRecords').textContent = stats.medicalRecords || 0;
+            document.getElementById('uploadedFiles').textContent = stats.uploadedFiles || 0;
+        }
+
+        // Load upcoming appointments
+        async function loadUpcomingAppointments() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/appointments/upcoming', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayAppointments(result.appointments, 'upcomingAppointmentsTable');
+                }
+            } catch (error) {
+                console.error('Error loading upcoming appointments:', error);
+            }
+        }
+
+        // Load all appointments
+        async function loadAppointments() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/appointments', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayAppointments(result.appointments, 'allAppointmentsTable');
+                }
+            } catch (error) {
+                console.error('Error loading appointments:', error);
+            }
+        }
+
+        // Load doctors for booking
+        async function loadDoctors() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/doctors', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const select = document.getElementById('appointmentDoctor');
+                    select.innerHTML = '<option value="">Select Doctor</option>';
+                    result.doctors.forEach(doctor => {
+                        const option = document.createElement('option');
+                        option.value = doctor.id;
+                        option.textContent = `Dr. ${doctor.firstName} ${doctor.lastName} - ${doctor.specialization}`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading doctors:', error);
+            }
+        }
+
+        // Load uploaded files
+        async function loadUploadedFiles() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/patient-files', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayUploadedFiles(result.files);
+                }
+            } catch (error) {
+                console.error('Error loading uploaded files:', error);
+            }
+        }
+
+        // Display appointments in table
+        function displayAppointments(appointments, tableId) {
+            const tbody = document.getElementById(tableId);
+            
+            if (appointments.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-calendar-plus"></i>
+                            <h3>No appointments found</h3>
+                            <p>Your appointment history will appear here</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = appointments.map(appointment => `
+                <tr>
+                    <td>Dr. ${appointment.doctorName}</td>
+                    <td>${formatDateTime(appointment.appointmentDate, appointment.appointmentTime)}</td>
+                    <td><span class="status-badge status-${appointment.status}">${appointment.status}</span></td>
+                    <td>${appointment.reason || 'Not specified'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            ${appointment.status === 'scheduled' ? `
+                                <button class="btn btn-warning" onclick="cancelAppointment(${appointment.id})">
+                                    <i class="fas fa-times"></i>
+                                    Cancel
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-primary" onclick="viewAppointmentDetails(${appointment.id})">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </button>
+    </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Display uploaded files
+        function displayUploadedFiles(files) {
+            const tbody = document.getElementById('uploadedFilesTable');
+            
+            if (files.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="fas fa-file-upload"></i>
+                            <h3>No files uploaded</h3>
+                            <p>Upload your medical files above</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = files.map(file => `
+                <tr>
+                    <td>${file.originalName}</td>
+                    <td><span class="status-badge">${file.category}</span></td>
+                    <td>${formatDate(file.uploadedAt)}</td>
+                    <td>${formatFileSize(file.fileSize)}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="downloadFile(${file.id})">
+                                <i class="fas fa-download"></i>
+                                Download
+                            </button>
+                            <button class="btn btn-warning" onclick="deleteFile(${file.id})">
+                                <i class="fas fa-trash"></i>
+                                Delete
+                            </button>
+        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString();
+        }
+
+        function formatDateTime(dateString, timeString) {
+            const date = new Date(`${dateString}T${timeString}`);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Action functions
+        function showEditProfile() {
+            alert('Edit profile functionality will be implemented');
+        }
+
+        function showSecuritySettings() {
+            alert('Security settings functionality will be implemented');
+        }
+
+        function cancelAppointment(appointmentId) {
+            if (confirm('Are you sure you want to cancel this appointment?')) {
+                // Implementation for canceling appointment
+                console.log(`Canceling appointment ${appointmentId}`);
+            }
+        }
+
+        function viewAppointmentDetails(appointmentId) {
+            // Implementation for viewing appointment details
+            console.log(`Viewing appointment ${appointmentId}`);
+        }
+
+        function downloadFile(fileId) {
+            // Implementation for downloading file
+            console.log(`Downloading file ${fileId}`);
+        }
+
+        function deleteFile(fileId) {
+            if (confirm('Are you sure you want to delete this file?')) {
+                // Implementation for deleting file
+                console.log(`Deleting file ${fileId}`);
+            }
+        }
+
+        function uploadFiles() {
+            const fileInput = document.getElementById('fileInput');
+            const category = document.getElementById('fileCategory').value;
+            const description = document.getElementById('fileDescription').value;
+            
+            if (fileInput.files.length === 0) {
+                alert('Please select files to upload');
+                return;
+            }
+            
+            // Implementation for file upload
+            console.log('Uploading files:', fileInput.files, 'Category:', category, 'Description:', description);
+        }
+
+        // Load initial dashboard data
+        function loadDashboardData() {
+            loadOverviewData();
+        }
+
+        // Logout function
+        function logout() {
+            sessionStorage.clear();
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

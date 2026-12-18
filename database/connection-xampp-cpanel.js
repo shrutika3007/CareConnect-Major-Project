@@ -1,0 +1,243 @@
+const mysql = require('mysql2/promise');
+const path = require('path');
+const { dbConfig } = require(path.resolve(__dirname, '../config-xampp-cpanel'));
+
+// Create connection pool (XAMPP style with IPv4 forcing for cPanel)
+const pool = mysql.createPool({
+    ...dbConfig,
+    host: '127.0.0.1', // Force IPv4 for cPanel hosting
+    family: 4 // Force IPv4 connection
+});
+
+// Test database connection (XAMPP style)
+const testConnection = async () => {
+    try {
+        console.log('🔍 Attempting database connection (XAMPP style with IPv4):');
+        console.log(`   Host: 127.0.0.1:${dbConfig.port} (IPv4 forced)`);
+        console.log(`   Database: ${dbConfig.database}`);
+        console.log(`   User: ${dbConfig.user}`);
+        
+        const connection = await pool.getConnection();
+        console.log('✅ Database connected successfully (XAMPP style with IPv4)');
+        console.log(`   Host: 127.0.0.1:${dbConfig.port} (IPv4 forced)`);
+        console.log(`   Database: ${dbConfig.database}`);
+        console.log(`   User: ${dbConfig.user}`);
+        connection.release();
+        return true;
+    } catch (error) {
+        console.error('❌ Database connection failed:', error.message);
+        console.error('   Error code:', error.code);
+        console.error('   Error errno:', error.errno);
+        console.error('   Error syscall:', error.syscall);
+        console.error('   Error address:', error.address);
+        console.error('   Error port:', error.port);
+        
+        // XAMPP-style troubleshooting tips
+        console.log('\n🔧 XAMPP-style troubleshooting tips:');
+        console.log('   1. Check if MySQL server is running');
+        console.log('   2. Verify database credentials');
+        console.log('   3. Ensure database exists');
+        console.log('   4. Check database user permissions');
+        console.log('   5. Use localhost as host (like XAMPP)');
+        console.log('   6. Database name format: username_dbname');
+        console.log('   7. User name format: username_dbuser');
+        
+        return false;
+    }
+};
+
+// Initialize database tables (XAMPP style)
+const initializeDatabase = async () => {
+    try {
+        const connection = await pool.getConnection();
+        
+        // Create users table (XAMPP style)
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS users (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                username VARCHAR(50) UNIQUE NOT NULL,
+                email VARCHAR(100) UNIQUE NOT NULL,
+                password VARCHAR(255) NOT NULL,
+                role ENUM('admin', 'doctor', 'patient') NOT NULL,
+                status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+                first_name VARCHAR(50) NOT NULL,
+                last_name VARCHAR(50) NOT NULL,
+                phone VARCHAR(20),
+                specialization VARCHAR(100),
+                license_number VARCHAR(50),
+                address TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            )
+        `);
+
+        // Add address column if it doesn't exist (for existing tables)
+        try {
+            await connection.execute('ALTER TABLE users ADD COLUMN address TEXT');
+            console.log('✅ Address column added to users table');
+        } catch (error) {
+            if (error.code === 'ER_DUP_FIELDNAME') {
+                console.log('✅ Address column already exists');
+            } else {
+                console.log('⚠️ Could not add address column:', error.message);
+            }
+        }
+
+        // Create appointments table (XAMPP style)
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS appointments (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                patient_id INT NOT NULL,
+                doctor_id INT NOT NULL,
+                appointment_date DATE NOT NULL,
+                appointment_time TIME NOT NULL,
+                appointment_type ENUM('consultation', 'follow-up', 'emergency', 'routine') DEFAULT 'consultation',
+                status ENUM('scheduled', 'confirmed', 'completed', 'cancelled') DEFAULT 'scheduled',
+                reason TEXT,
+                notes TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                FOREIGN KEY (patient_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (doctor_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        `);
+
+        // Create appointment files table (XAMPP style)
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS appointment_files (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                appointment_id INT NOT NULL,
+                original_name VARCHAR(255) NOT NULL,
+                file_path VARCHAR(500) NOT NULL,
+                file_type VARCHAR(100) NOT NULL,
+                file_size INT NOT NULL,
+                uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE
+            )
+        `);
+
+        // Create patient records table (XAMPP style)
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS patient_records (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                patient_id INT NOT NULL,
+                doctor_id INT NOT NULL,
+                appointment_id INT,
+                diagnosis TEXT,
+                prescription TEXT,
+                notes TEXT,
+                follow_up_date DATE,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                FOREIGN KEY (patient_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (doctor_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE SET NULL
+            )
+        `);
+
+        // Create patient files table (XAMPP style)
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS patient_files (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                patient_id INT NOT NULL,
+                doctor_id INT,
+                appointment_id INT,
+                file_name VARCHAR(255) NOT NULL,
+                original_name VARCHAR(255) NOT NULL,
+                file_path VARCHAR(500) NOT NULL,
+                file_type VARCHAR(100) NOT NULL,
+                file_size INT NOT NULL,
+                description TEXT,
+                category ENUM('blood_report', 'xray', 'scan', 'prescription', 'other') DEFAULT 'other',
+                uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (patient_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (doctor_id) REFERENCES users(id) ON DELETE SET NULL,
+                FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE SET NULL
+            )
+        `);
+
+        // Create chat messages table (XAMPP style)
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS chat_messages (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                patient_id INT NOT NULL,
+                doctor_id INT NOT NULL,
+                sender_type ENUM('patient', 'doctor', 'chatbot') NOT NULL,
+                message TEXT NOT NULL,
+                message_type ENUM('text', 'file', 'image') DEFAULT 'text',
+                file_path VARCHAR(500),
+                is_read BOOLEAN DEFAULT FALSE,
+                timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (patient_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (doctor_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        `);
+
+        // Create chatbot interactions table (XAMPP style)
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS chatbot_interactions (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                patient_id INT NOT NULL,
+                session_id VARCHAR(100) NOT NULL,
+                message_type ENUM('user', 'bot', 'system') NOT NULL,
+                message TEXT NOT NULL,
+                symptoms TEXT,
+                suggested_doctors JSON,
+                recommended_doctor_id INT,
+                status ENUM('active', 'escalated', 'closed') DEFAULT 'active',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (patient_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (recommended_doctor_id) REFERENCES users(id) ON DELETE SET NULL
+            )
+        `);
+
+        // Create chat sessions table (XAMPP style)
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS chat_sessions (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                patient_id INT NOT NULL,
+                doctor_id INT NOT NULL,
+                status ENUM('waiting', 'active', 'closed') DEFAULT 'waiting',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                last_message_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                FOREIGN KEY (patient_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (doctor_id) REFERENCES users(id) ON DELETE CASCADE
+            )
+        `);
+
+        // Create admin user if not exists (XAMPP style)
+        const [adminExists] = await connection.execute(
+            'SELECT id FROM users WHERE username = ? AND role = ?',
+            ['admin', 'admin']
+        );
+
+        if (adminExists.length === 0) {
+            const bcrypt = require('bcryptjs');
+            const hashedPassword = await bcrypt.hash('12345678', 10);
+            
+            await connection.execute(`
+                INSERT INTO users (username, email, password, role, status, first_name, last_name)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            `, ['admin', 'admin@botdoctor.aimtechs.in', hashedPassword, 'admin', 'approved', 'System', 'Administrator']);
+            
+            console.log('✅ Admin user created successfully (XAMPP style)');
+            console.log('   Username: admin');
+            console.log('   Password: 12345678');
+            console.log('   ⚠️  Please change the password after first login!');
+        }
+
+        connection.release();
+        console.log('✅ Database tables initialized successfully (XAMPP style)');
+        return true;
+    } catch (error) {
+        console.error('❌ Database initialization failed:', error.message);
+        return false;
+    }
+};
+
+module.exports = {
+    pool,
+    testConnection,
+    initializeDatabase
+};

@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - MediCare Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #2d3748;
+            line-height: 1.6;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: #667eea;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .user-details h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .user-details p {
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .nav-menu {
+            padding: 0 1rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #4a5568;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .nav-item i {
+            font-size: 1.25rem;
+            width: 24px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .clickable-card {
+            cursor: pointer;
+        }
+
+        .clickable-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .stat-icon.yellow {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            min-height: 500px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i {
+            color: #667eea;
+        }
+
+        /* Appointments Table */
+        .appointments-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .appointments-table th {
+            background: #f7fafc;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .appointments-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        .appointments-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .patient-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .patient-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .patient-details span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .appointment-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .appointment-datetime {
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .appointment-type {
+            display: inline-block;
+        }
+
+        .type-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .type-badge.consultation {
+            background: #e6fffa;
+            color: #234e52;
+        }
+
+        .type-badge.follow-up {
+            background: #fef5e7;
+            color: #7c2d12;
+        }
+
+        .type-badge.emergency {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .type-badge.routine {
+            background: #e6f3ff;
+            color: #1e40af;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .status-badge.scheduled {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.confirmed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-badge.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .reason-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .reason-text {
+            color: #4a5568;
+            font-size: 0.875rem;
+            line-height: 1.4;
+        }
+
+        .files-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #3282b8;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+            border-radius: 8px;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-info {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2563eb;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: #718096;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #718096;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #cbd5e0;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+        }
+
+        /* Message Notifications */
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 400px;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .message-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .message-error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .message-info {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .message-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .message-content i {
+            font-size: 1.2rem;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .appointments-table {
+                font-size: 0.875rem;
+            }
+
+            .appointments-table th,
+            .appointments-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #718096;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        .modal-body .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            background: #f8fafc;
+        }
+
+        .modal-body .file-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-body .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-body .file-info i {
+            font-size: 24px;
+            color: #3282b8;
+        }
+
+        .modal-body .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-body .file-name {
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .modal-body .file-meta {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .file-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .file-icon.pdf {
+            background: #e53e3e;
+        }
+
+        .file-icon.image {
+            background: #38a169;
+        }
+
+        .file-icon.doc {
+            background: #3182ce;
+        }
+
+        /* Notification Popup Styles */
+        .notification-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            max-width: 400px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .notification-content {
+            padding: 0;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        .notification-title {
+            flex: 1;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .notification-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .notification-body {
+            padding: 20px;
+        }
+
+        .notification-message {
+            font-size: 1rem;
+            color: #2d3748;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .notification-details {
+            background: #f7fafc;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .detail-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-item i {
+            width: 16px;
+            color: #667eea;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        /* Profile Edit Styles */
+        .profile-info {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-info h3 {
+            color: #4a5568;
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .profile-info p {
+            margin-bottom: 1rem;
+            color: #2d3748;
+            font-size: 0.95rem;
+        }
+
+        .profile-info strong {
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        /* Edit Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .cancel-btn {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background: #4b5563;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .save-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <h1>MediCare</h1>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="user-details">
+                        <h3 id="userName">Dr. Loading...</h3>
+                        <p>Doctor</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <a href="#" class="nav-item active" onclick="showSection('overview')">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('appointments')">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('patients')">
+                    <i class="fas fa-users"></i>
+                    <span>Patients</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showChatSection()">
+                    <i class="fas fa-comments"></i>
+                    <span>Chat with Patients</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('profile')">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <h1 id="pageTitle">Dashboard Overview</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="refreshData()">
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section id="overview-section" class="content-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-chart-line"></i>
+                        Dashboard Statistics
+                    </h2>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card clickable-card" onclick="showSection('appointments')">
+                        <div class="stat-header">
+                            <div class="stat-icon blue">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number" id="totalAppointments">-</div>
+                        <div class="stat-label">Total Appointments</div>
+                    </div>
+
+                    <div class="stat-card clickable-card" onclick="showSection('appointments')">
+                        <div class="stat-header">
+                            <div class="stat-icon green">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number" id="todayAppointments">-</div>
+                        <div class="stat-label">Today's Appointments</div>
+                    </div>
+
+                    <div class="stat-card clickable-card" onclick="showSection('appointments')">
+                        <div class="stat-header">
+                            <div class="stat-icon yellow">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number" id="pendingAppointments">-</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+
+                    <div class="stat-card clickable-card" onclick="showSection('appointments')">
+                        <div class="stat-header">
+                            <div class="stat-icon purple">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-number" id="completedAppointments">-</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Appointments Section -->
+            <section id="appointments-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-calendar-alt"></i>
+                        Recent Appointments
+                    </h2>
+                </div>
+
+                <div id="appointmentsContainer">
+                    <div class="loading">
+                        <i class="fas fa-spinner"></i>
+                        <span>Loading appointments...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Patients Section -->
+            <section id="patients-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-users"></i>
+                        Patient Management
+                    </h2>
+                </div>
+                <div class="empty-state">
+                    <i class="fas fa-users"></i>
+                    <h3>Patient Management</h3>
+                    <p>View and manage your patients from the appointments section.</p>
+                </div>
+            </section>
+
+            <!-- Chat Section -->
+            <section id="chat-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-comments"></i>
+                        Chat with Patients
+                    </h2>
+                </div>
+                <div id="chatSectionContent">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Loading chat history...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile-section" class="content-section" style="display: none;">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-user"></i>
+                        Profile Information
+                    </h2>
+                </div>
+                <div id="profileContent">
+                    <div class="loading">
+                        <i class="fas fa-spinner"></i>
+                        <span>Loading profile...</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Global variables
+        let appointmentsData = [];
+        let socket;
+        let currentUserId;
+        let currentUserRole;
+        let currentSection = 'overview';
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🚀 Doctor Dashboard Initializing...');
+
+            // Check authentication
+            const token = sessionStorage.getItem('token');
+            if (!token) {
+                console.log('❌ No token found, redirecting to login');
+                window.location.href = '/login.html';
+                return;
+            }
+
+            console.log('✅ Token found, initializing dashboard');
+
+            // Initialize WebSocket
+            initializeWebSocket();
+
+            // Load initial data
+            loadUserInfo();
+            loadDashboardData();
+
+            // Set up auto-refresh
+            setInterval(loadDashboardData, 30000); // Refresh every 30 seconds
+        });
+
+        // Initialize WebSocket connection
+        function initializeWebSocket() {
+            try {
+                console.log('🔄 Initializing WebSocket connection...');
+                socket = io();
+
+                socket.on('connect', () => {
+                    console.log('🔌 Connected to WebSocket server');
+                    console.log('Socket ID:', socket.id);
+
+                    const token = sessionStorage.getItem('token');
+                    console.log('🔑 Token check:', token ? 'Token found' : 'No token found');
+
+                    if (token) {
+                        try {
+                            const payload = JSON.parse(atob(token.split('.')[1]));
+                            console.log('📋 Token payload:', payload);
+
+                            // Handle both 'id' and 'userId' in token payload
+                            currentUserId = payload.id || payload.userId;
+                            // Role might not be in token, set it based on dashboard type
+                            currentUserRole = payload.role || 'doctor';
+
+                            console.log('👤 User ID:', currentUserId, 'Role:', currentUserRole);
+
+                            if (currentUserId) {
+                                socket.emit('join-room', {
+                                    userId: currentUserId,
+                                    role: currentUserRole
+                                });
+
+                                console.log(`👤 Joined room: ${currentUserRole}-${currentUserId}`);
+                            } else {
+                                console.error('❌ Missing user ID in token');
+                            }
+                        } catch (error) {
+                            console.error('❌ Error parsing token:', error);
+                        }
+                    } else {
+                        console.error('❌ No token found in sessionStorage!');
+                    }
+                });
+
+                socket.on('new-appointment-booking', (data) => {
+                    console.log('📢 New appointment booking:', data);
+                    showNotificationPopup({
+                        title: 'New Appointment Booking!',
+                        message: `${data.patientName} has booked an appointment for ${formatDateTime(data.appointmentDate, data.appointmentTime)}`,
+                        type: 'booking',
+                        appointmentId: data.appointmentId,
+                        patientName: data.patientName,
+                        appointmentDate: data.appointmentDate,
+                        appointmentTime: data.appointmentTime,
+                        appointmentType: data.appointmentType,
+                        reason: data.reason,
+                        filesCount: data.filesCount
+                    });
+                    playNotificationSound('booking');
+                    loadDashboardData();
+                });
+
+                socket.on('appointment-status-changed', (data) => {
+                    console.log('📢 Appointment status changed:', data);
+                    showMessage(`Appointment #${data.appointmentId} status updated to ${data.newStatus}`, 'info');
+                    loadDashboardData();
+                });
+
+                socket.on('chatbot-connection-request', (data) => {
+                    console.log('🤖 Chatbot connection request:', data);
+
+                    // Show popup notification
+                    showNotificationPopup({
+                        title: 'New Patient Chat Request!',
+                        message: data.message,
+                        type: 'chatbot',
+                        patientId: data.patientId,
+                        patientName: data.patientName,
+                        sessionId: data.sessionId,
+                        chatSessionId: data.chatSessionId
+                    });
+
+                    // Play notification sound
+                    playNotificationSound('booking');
+
+                    // Store chat session for later use
+                    window.currentChatSession = {
+                        patientId: data.patientId,
+                        patientName: data.patientName,
+                        sessionId: data.sessionId,
+                        chatSessionId: data.chatSessionId
+                    };
+
+                    // Open chat widget
+                    openChatWindow(data);
+                });
+
+                socket.on('new-chat-message', (data) => {
+                    console.log('💬 New chat message:', data);
+
+                    // Show notification for new message
+                    showNotificationPopup({
+                        title: 'New Message from Patient!',
+                        message: `${data.patientId ? 'Patient' : 'Doctor'} sent: ${data.message}`,
+                        type: 'message',
+                        messageData: data
+                    });
+
+                    // Play notification sound
+                    playNotificationSound('booking');
+
+                    // Display message in chat widget
+                    displayChatMessage(data);
+                });
+
+                socket.on('disconnect', () => {
+                    console.log('🔌 Disconnected from WebSocket server');
+                });
+
+            } catch (error) {
+                console.error('Error initializing WebSocket:', error);
+            }
+        }
+
+        // Load user information
+        async function loadUserInfo() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/auth/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401) {
+                    sessionStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                const result = await response.json();
+                if (result.success) {
+                    document.getElementById('userName').textContent = `Dr. ${result.user.firstName} ${result.user.lastName}`;
+                    console.log('✅ User info loaded');
+                }
+            } catch (error) {
+                console.error('Error loading user info:', error);
+                showMessage('Error loading user information', 'error');
+            }
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                console.log('🔄 Loading dashboard data...');
+                await loadAppointments();
+                updateDashboardStats();
+                if (currentSection === 'appointments') {
+                    displayAppointments();
+                }
+                console.log('✅ Dashboard data loaded');
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showMessage('Error loading dashboard data', 'error');
+            }
+        }
+
+        // Load appointments
+        async function loadAppointments() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/appointments/doctor', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401) {
+                    sessionStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                const result = await response.json();
+                if (result.success) {
+                    appointmentsData = result.appointments || [];
+                    console.log('✅ Appointments loaded:', appointmentsData.length);
+                } else {
+                    console.error('Failed to load appointments:', result.message);
+                    appointmentsData = [];
+                }
+            } catch (error) {
+                console.error('Error loading appointments:', error);
+                appointmentsData = [];
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            try {
+                const total = appointmentsData.length;
+                const today = new Date().toISOString().split('T')[0];
+                const todayAppointments = appointmentsData.filter(apt => apt.appointmentDate === today);
+                const pending = appointmentsData.filter(apt => apt.status === 'scheduled' || apt.status === 'confirmed').length;
+                const completed = appointmentsData.filter(apt => apt.status === 'completed').length;
+
+                document.getElementById('totalAppointments').textContent = total;
+                document.getElementById('todayAppointments').textContent = todayAppointments.length;
+                document.getElementById('pendingAppointments').textContent = pending;
+                document.getElementById('completedAppointments').textContent = completed;
+
+                console.log('✅ Stats updated:', { total, today: todayAppointments.length, pending, completed });
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        // Display appointments
+        function displayAppointments() {
+            const container = document.getElementById('appointmentsContainer');
+
+            if (appointmentsData.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-plus"></i>
+                        <h3>No appointments found</h3>
+                        <p>You don't have any appointments scheduled yet.</p>
+                            </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                    <table class="appointments-table">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                                <th>Status</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                    <tbody>
+                        ${appointmentsData.map(appointment => createAppointmentRow(appointment)).join('')}
+                        </tbody>
+                    </table>
+            `;
+        }
+
+        // Create appointment row
+        function createAppointmentRow(appointment) {
+            return `
+                <tr data-appointment-id="${appointment.id}">
+                    <td>
+                        <div class="patient-info">
+                            <div class="patient-name">${appointment.patientName}</div>
+                            <div class="patient-details">
+                                <span><i class="fas fa-envelope"></i> ${appointment.patientEmail}</span>
+                                <span><i class="fas fa-phone"></i> ${appointment.patientPhone || 'Not provided'}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="appointment-info">
+                            <div class="appointment-datetime">${formatDateTime(appointment.appointmentDate, appointment.appointmentTime)}</div>
+                            </div>
+                    </td>
+                    <td>
+                        <span class="type-badge type-${appointment.appointmentType || 'consultation'}">${appointment.appointmentType || 'consultation'}</span>
+                    </td>
+                    <td>
+                        <span class="status-badge status-${appointment.status}">${appointment.status}</span>
+                    </td>
+                    <td>
+                        <div class="reason-info">
+                            <div class="reason-text">${appointment.reason || 'Not specified'}</div>
+                            ${appointment.files && appointment.files.length > 0 ? `
+                                <div class="files-indicator">
+                                    <i class="fas fa-paperclip"></i>
+                                    <span>${appointment.files.length} file${appointment.files.length > 1 ? 's' : ''}</span>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            ${appointment.status === 'scheduled' ? `
+                                <button class="btn btn-success btn-small" onclick="updateAppointmentStatus(${appointment.id}, 'confirmed')">
+                                    <i class="fas fa-check"></i> Confirm
+                    </button>
+                            ` : appointment.status === 'confirmed' ? `
+                                <button class="btn btn-info btn-small" onclick="updateAppointmentStatus(${appointment.id}, 'completed')">
+                                    <i class="fas fa-check-double"></i> Complete
+                                </button>
+                            ` : ''}
+                            ${appointment.files && appointment.files.length > 0 ? `
+                                <button class="btn btn-warning btn-small" onclick="viewAppointmentFiles(${appointment.id})">
+                                    <i class="fas fa-paperclip"></i> Files
+                                </button>
+                            ` : ''}
+                        </div>
+                    </td>
+                            </tr>
+            `;
+        }
+
+        // Format date and time
+        function formatDateTime(dateString, timeString) {
+            try {
+                if (!dateString || !timeString) return 'Date not available';
+
+                const date = new Date(dateString);
+                const time = timeString.split(':');
+
+                if (isNaN(date.getTime())) {
+                    return `${dateString} ${timeString}`;
+                }
+
+                const formattedDate = date.toLocaleDateString('en-GB');
+                let formattedTime = timeString;
+                if (time.length >= 2) {
+                    formattedTime = `${time[0].padStart(2, '0')}:${time[1].padStart(2, '0')}`;
+                }
+
+                return `${formattedDate} ${formattedTime}`;
+            } catch (error) {
+                console.error('Date formatting error:', error);
+                return `${dateString || 'Invalid'} ${timeString || 'Invalid'}`;
+            }
+        }
+
+        // Update appointment status
+        async function updateAppointmentStatus(appointmentId, newStatus) {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch(`/api/appointments/${appointmentId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showMessage(`Appointment status updated to ${newStatus}`, 'success');
+                    loadDashboardData();
+                } else {
+                    showMessage('Error updating appointment status: ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error updating appointment status:', error);
+                showMessage('Network error updating appointment status', 'error');
+            }
+        }
+
+        // View appointment files
+        async function viewAppointmentFiles(appointmentId) {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch(`/api/appointments/${appointmentId}/files`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showFilesModal(result.files);
+                } else {
+                    showMessage('Error loading files: ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error loading files:', error);
+                showMessage('Network error loading files', 'error');
+            }
+        }
+
+        // Show files modal
+        function showFilesModal(files) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>
+                            <i class="fas fa-paperclip"></i>
+                            Attached Files
+                        </h3>
+                        <button class="close-btn" onclick="closeModal()">&times;</button>
+                            </div>
+                    <div class="modal-body">
+                        ${files.length === 0 ?
+                    '<div style="text-align: center; padding: 2rem; color: #718096;"><i class="fas fa-file" style="font-size: 3rem; margin-bottom: 1rem; color: #cbd5e0;"></i><p>No files attached to this appointment.</p></div>' :
+                    files.map(file => `
+                                <div class="file-item">
+                                    <div class="file-info">
+                                        <div class="file-icon ${getFileIcon(file.file_type)}">
+                                            <i class="fas fa-file-${getFileIcon(file.file_type)}"></i>
+                            </div>
+                                        <div class="file-details">
+                                            <div class="file-name">${file.original_name}</div>
+                                            <div class="file-meta">${formatFileSize(file.file_size)} • ${formatDate(file.uploaded_at)}</div>
+                        </div>
+                            </div>
+                                    <button class="btn btn-primary" onclick="downloadFile(${file.id})">
+                                        <i class="fas fa-download"></i> Download
+                                    </button>
+                            </div>
+                            `).join('')
+                }
+                        </div>
+                    </div>
+            `;
+            document.body.appendChild(modal);
+
+            // Add click outside to close functionality
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        }
+
+        // Close modal
+        function closeModal() {
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Download file
+        async function downloadFile(fileId) {
+            try {
+                console.log('Downloading file ID:', fileId);
+                const token = sessionStorage.getItem('token');
+                const response = await fetch(`/api/appointments/files/${fileId}/download`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Accept': '*/*'
+                    }
+                });
+
+                console.log('Download response status:', response.status);
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    console.log('Blob created, size:', blob.size);
+
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+
+                    // Get filename from Content-Disposition header or use default
+                    const contentDisposition = response.headers.get('Content-Disposition');
+                    let filename = 'download';
+
+                    if (contentDisposition) {
+                        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                        if (filenameMatch && filenameMatch[1]) {
+                            filename = filenameMatch[1].replace(/['"]/g, '');
+                        }
+                    }
+
+                    a.download = filename;
+                    a.style.display = 'none';
+                    document.body.appendChild(a);
+                    a.click();
+
+                    // Cleanup
+                    setTimeout(() => {
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    }, 100);
+
+                    showMessage('File downloaded successfully!', 'success');
+                } else {
+                    const errorText = await response.text();
+                    console.error('Download failed:', response.status, errorText);
+                    showMessage(`Error downloading file: ${response.status} ${response.statusText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error downloading file:', error);
+                showMessage('Network error downloading file: ' + error.message, 'error');
+            }
+        }
+
+        // Utility functions
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString();
+        }
+
+        function getFileIcon(fileType) {
+            if (fileType.includes('pdf')) return 'pdf';
+            if (fileType.includes('image')) return 'image';
+            if (fileType.includes('word')) return 'word';
+            return 'alt';
+        }
+
+        // Show section
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Remove active from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(`${sectionName}-section`).style.display = 'block';
+
+            // Add active to clicked nav item
+            event.target.classList.add('active');
+
+            // Update page title
+            const titles = {
+                'overview': 'Dashboard Overview',
+                'appointments': 'Appointments',
+                'patients': 'Patient Management',
+                'profile': 'Profile Information'
+            };
+            document.getElementById('pageTitle').textContent = titles[sectionName];
+
+            currentSection = sectionName;
+
+            // Load section-specific data
+            if (sectionName === 'appointments') {
+                displayAppointments();
+            } else if (sectionName === 'profile') {
+                loadProfile();
+            }
+        }
+
+        // Show chat section
+        function showChatSection() {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+
+            // Remove active from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Show chat section
+            document.getElementById('chat-section').style.display = 'block';
+
+            // Add active to chat nav item
+            event.target.classList.add('active');
+
+            // Update page title
+            document.getElementById('pageTitle').textContent = 'Chat with Patients';
+
+            currentSection = 'chat';
+
+            // Load all chat sessions
+            loadAllChatSessions();
+        }
+
+        // Load all chat sessions
+        async function loadAllChatSessions() {
+            try {
+                console.log('📜 Loading all chat sessions...');
+
+                const response = await fetch('/api/chat/doctor/sessions', {
+                    headers: {
+                        'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+                    }
+                });
+
+                const result = await response.json();
+                console.log('📜 Chat sessions loaded:', result);
+
+                const chatContent = document.getElementById('chatSectionContent');
+
+                if (result.success && result.sessions && result.sessions.length > 0) {
+                    console.log(`📜 Found ${result.sessions.length} chat sessions`);
+
+                    chatContent.innerHTML = `
+                        <div class="chat-sessions-list">
+                            ${result.sessions.map(session => `
+                                <div class="chat-session-card" onclick="openPatientChat(${session.patient_id}, '${session.patient_first_name} ${session.patient_last_name}')">
+                                    <div class="session-info">
+                                        <div class="session-patient-name">${session.patient_first_name} ${session.patient_last_name}</div>
+                                        <div class="session-time">Last message: ${new Date(session.last_message_at).toLocaleString()}</div>
+                                    </div>
+                                    <div class="session-status">
+                                        <span class="status-badge ${session.status}">${session.status}</span>
+                                        ${session.unread_count > 0 ? `<span class="unread-badge">${session.unread_count}</span>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    chatContent.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-comments"></i>
+                            <h3>No Chat History</h3>
+                            <p>You haven't chatted with any patients yet.</p>
+                            <p>When patients connect through the chatbot, you'll be able to chat with them here.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('❌ Error loading chat sessions:', error);
+                document.getElementById('chatSectionContent').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Chats</h3>
+                        <p>Failed to load chat history. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Open patient chat
+        function openPatientChat(patientId, patientName) {
+            console.log('Opening chat with patient:', patientId, patientName);
+
+            // Create a connection request event
+            const fakeData = {
+                patientId: patientId,
+                patientName: patientName,
+                sessionId: `session_${patientId}_${Date.now()}`,
+                chatSessionId: null
+            };
+
+            openChatWindow(fakeData);
+        }
+
+        // Load profile
+        async function loadProfile() {
+            try {
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/auth/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    const user = result.user;
+                    document.getElementById('profileContent').innerHTML = `
+                        <div class="profile-info">
+                            <div class="profile-header">
+                                <h3>Personal Information</h3>
+                                <button class="edit-btn" onclick="toggleEditMode()">
+                                    <i class="fas fa-edit"></i>
+                                    Edit Profile
+                                </button>
+                        </div>
+                            <div id="profileDisplay">
+                                <p><strong>Name:</strong> Dr. ${user.firstName} ${user.lastName}</p>
+                                <p><strong>Email:</strong> ${user.email}</p>
+                                <p><strong>Phone:</strong> ${user.phone || 'Not provided'}</p>
+                                <p><strong>Specialization:</strong> ${user.specialization || 'Not specified'}</p>
+                                <p><strong>License Number:</strong> ${user.licenseNumber || 'Not provided'}</p>
+                                <p><strong>Address:</strong> ${user.address || 'Not provided'}</p>
+                                <p><strong>Status:</strong> ${user.status}</p>
+                    </div>
+                            <div id="profileEdit" style="display: none;">
+                                <form id="profileEditForm">
+                                    <div class="form-group">
+                                        <label for="editFirstName">First Name:</label>
+                                        <input type="text" id="editFirstName" value="${user.firstName}" required>
+                </div>
+                                    <div class="form-group">
+                                        <label for="editLastName">Last Name:</label>
+                                        <input type="text" id="editLastName" value="${user.lastName}" required>
+            </div>
+                                    <div class="form-group">
+                                        <label for="editPhone">Phone:</label>
+                                        <input type="tel" id="editPhone" value="${user.phone || ''}">
+                    </div>
+                                    <div class="form-group">
+                                        <label for="editSpecialization">Specialization:</label>
+                                        <input type="text" id="editSpecialization" value="${user.specialization || ''}">
+                </div>
+                                    <div class="form-group">
+                                        <label for="editLicenseNumber">License Number:</label>
+                                        <input type="text" id="editLicenseNumber" value="${user.licenseNumber || ''}">
+                </div>
+                                    <div class="form-group">
+                                        <label for="editAddress">Address:</label>
+                                        <textarea id="editAddress" rows="3">${user.address || ''}</textarea>
+            </div>
+                                    <div class="form-actions">
+                                        <button type="button" class="cancel-btn" onclick="toggleEditMode()">
+                                            <i class="fas fa-times"></i>
+                                            Cancel
+                                        </button>
+                                        <button type="submit" class="save-btn">
+                                            <i class="fas fa-save"></i>
+                                            Save Changes
+                                        </button>
+                </div>
+                                </form>
+                </div>
+            </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                document.getElementById('profileContent').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Profile</h3>
+                        <p>Unable to load profile information.</p>
+                </div>
+                `;
+            }
+        }
+
+        // Refresh data
+        function refreshData() {
+            showMessage('Refreshing data...', 'info');
+            loadDashboardData();
+        }
+
+        // Toggle edit mode for profile
+        function toggleEditMode() {
+            const displayDiv = document.getElementById('profileDisplay');
+            const editDiv = document.getElementById('profileEdit');
+
+            if (displayDiv.style.display === 'none') {
+                // Switch to display mode
+                displayDiv.style.display = 'block';
+                editDiv.style.display = 'none';
+            } else {
+                // Switch to edit mode
+                displayDiv.style.display = 'none';
+                editDiv.style.display = 'block';
+            }
+        }
+
+        // Handle profile form submission
+        document.addEventListener('DOMContentLoaded', function () {
+            // Add event listener for profile edit form
+            document.addEventListener('submit', function (e) {
+                if (e.target.id === 'profileEditForm') {
+                    e.preventDefault();
+                    saveProfileChanges();
+                }
+            });
+        });
+
+        // Save profile changes
+        async function saveProfileChanges() {
+            try {
+                const formData = {
+                    firstName: document.getElementById('editFirstName').value,
+                    lastName: document.getElementById('editLastName').value,
+                    phone: document.getElementById('editPhone').value,
+                    specialization: document.getElementById('editSpecialization').value,
+                    licenseNumber: document.getElementById('editLicenseNumber').value,
+                    address: document.getElementById('editAddress').value
+                };
+
+                const token = sessionStorage.getItem('token');
+                const response = await fetch('/api/auth/update-profile', {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('Profile updated successfully!', 'success');
+                    toggleEditMode(); // Switch back to display mode
+                    loadProfile(); // Reload profile data
+                    loadUserInfo(); // Update user info in sidebar
+                } else {
+                    showMessage('Error updating profile: ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                showMessage('Network error updating profile', 'error');
+            }
+        }
+
+
+        // Show message
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${type}`;
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                    </div>
+            `;
+
+            document.body.appendChild(messageDiv);
+
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.parentNode.removeChild(messageDiv);
+                }
+            }, 5000);
+        }
+
+        // Show notification popup
+        function showNotificationPopup(data) {
+            console.log('🎯 Showing notification popup:', data);
+            const popup = document.createElement('div');
+            popup.className = 'notification-popup';
+            popup.innerHTML = `
+                <div class="notification-content">
+                    <div class="notification-header">
+                        <div class="notification-icon">
+                            <i class="fas fa-${data.type === 'booking' ? 'calendar-plus' : 'bell'}"></i>
+                    </div>
+                        <div class="notification-title">${data.title}</div>
+                        <button class="notification-close" onclick="closeNotification(this)">&times;</button>
+                </div>
+                    <div class="notification-body">
+                        <p class="notification-message">${data.message}</p>
+                        ${data.type === 'booking' ? `
+                            <div class="notification-details">
+                                <div class="detail-item">
+                                    <i class="fas fa-user"></i>
+                                    <span>Patient: ${data.patientName}</span>
+            </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <span>Date: ${formatDateTime(data.appointmentDate, data.appointmentTime)}</span>
+                </div>
+                                <div class="detail-item">
+                                    <i class="fas fa-stethoscope"></i>
+                                    <span>Type: ${data.appointmentType}</span>
+                </div>
+                                ${data.filesCount > 0 ? `
+                                    <div class="detail-item">
+                                        <i class="fas fa-paperclip"></i>
+                                        <span>Files: ${data.filesCount} attached</span>
+            </div>
+                                ` : ''}
+        </div>
+                            <div class="notification-actions">
+                                <button class="btn btn-primary btn-small" onclick="viewAppointment(${data.appointmentId})">
+                                    <i class="fas fa-eye"></i> View Details
+                                </button>
+    </div>
+                        ` : ''}
+        </div>
+    </div>
+            `;
+
+            document.body.appendChild(popup);
+
+            // Auto remove after 10 seconds
+            setTimeout(() => {
+                if (popup.parentNode) {
+                    popup.style.animation = 'slideOutRight 0.3s ease-out forwards';
+                    setTimeout(() => {
+                        if (popup.parentNode) {
+                            popup.parentNode.removeChild(popup);
+                        }
+                    }, 300);
+                }
+            }, 10000);
+        }
+
+        // Close notification
+        function closeNotification(button) {
+            const popup = button.closest('.notification-popup');
+            if (popup) {
+                popup.style.animation = 'slideOutRight 0.3s ease-out forwards';
+                setTimeout(() => {
+                    if (popup.parentNode) {
+                        popup.parentNode.removeChild(popup);
+                    }
+                }, 300);
+            }
+        }
+
+        // View appointment details
+        function viewAppointment(appointmentId) {
+            showSection('appointments');
+            // Scroll to the appointment in the table
+            setTimeout(() => {
+                const appointmentRow = document.querySelector(`tr[data-appointment-id="${appointmentId}"]`);
+                if (appointmentRow) {
+                    appointmentRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    appointmentRow.style.backgroundColor = '#e6fffa';
+                    setTimeout(() => {
+                        appointmentRow.style.backgroundColor = '';
+                    }, 3000);
+                }
+            }, 100);
+        }
+
+        // Play notification sound
+        function playNotificationSound(type) {
+            try {
+                // Create audio context for sound generation
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+                if (type === 'booking') {
+                    // Play a pleasant notification sound for new bookings
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.1);
+                    oscillator.frequency.setValueAtTime(1200, audioContext.currentTime + 0.2);
+
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                } else {
+                    // Default notification sound
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.1);
+
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                }
+            } catch (error) {
+                console.log('Could not play notification sound:', error);
+            }
+        }
+
+        // Logout
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('token');
+                window.location.href = '/login.html';
+            }
+        }
+
+        // Chat System
+        let activeChatSession = null;
+        let chatSocket = null;
+        let lastMessages = []; // Track last messages to prevent duplicates
+
+        // Initialize chat system
+        function initializeChatSystem() {
+            console.log('💬 Initializing chat system...');
+
+            // Listen for WebSocket chat messages
+            if (socket) {
+                socket.on('chatbot-connection-request', (data) => {
+                    console.log('🤖 Chatbot connection request:', data);
+                    openChatWindow(data);
+                });
+
+                socket.on('new-chat-message', (data) => {
+                    console.log('💬 New chat message:', data);
+                    displayChatMessage(data);
+                });
+
+                socket.on('chat-ended-by-patient', (data) => {
+                    console.log('🔚 Patient ended the chat:', data);
+                    // Show a message in the chat widget and then close it
+                    addChatMessageToWidget('Patient has ended the chat session.', 'system');
+                    showMessage('The patient has ended the chat session.', 'info');
+                    // Auto-close the widget after 3 seconds
+                    setTimeout(() => {
+                        closeChatWidget();
+                    }, 3000);
+                });
+            }
+        }
+
+        // Open chat window
+        function openChatWindow(data) {
+            console.log('🎬 openChatWindow called with data:', data);
+
+            activeChatSession = {
+                patientId: data.patientId,
+                patientName: data.patientName,
+                sessionId: data.sessionId,
+                chatSessionId: data.chatSessionId
+            };
+
+            console.log('📋 activeChatSession set:', activeChatSession);
+
+            // Show chat widget
+            const chatWidget = document.getElementById('chatWidget');
+            console.log('🎨 Chat widget element:', chatWidget);
+
+            if (chatWidget) {
+                chatWidget.style.display = 'flex';
+                chatWidget.style.flexDirection = 'column';
+                console.log('✅ Chat widget displayed');
+            } else {
+                console.error('❌ Chat widget not found!');
+                alert('Chat widget not found! Please refresh the page.');
+                return;
+            }
+
+            const headerTitle = document.getElementById('chatHeaderTitle');
+            if (headerTitle) {
+                headerTitle.textContent = `Chat with ${data.patientName}`;
+                console.log('✅ Header title updated');
+            }
+
+            const chatMessages = document.getElementById('chatMessages');
+            if (chatMessages) {
+                chatMessages.innerHTML = '';
+                console.log('✅ Chat messages cleared');
+            }
+
+            // Add welcome message
+            addChatMessageToWidget(`You are now connected to ${data.patientName}`, 'system');
+
+            // Load chat history
+            loadChatHistory(data.patientId);
+
+            // Focus input so doctor can start typing immediately
+            setTimeout(() => {
+                const chatInput = document.getElementById('chatInput');
+                if (chatInput) chatInput.focus();
+            }, 300);
+
+            // Show notification
+            showMessage(`New chat request from ${data.patientName}!`, 'success');
+
+            console.log('🎉 Chat window opened successfully!');
+        }
+
+        // Load chat history
+        async function loadChatHistory(patientId) {
+            try {
+                console.log('📜 Loading chat history for patient:', patientId);
+
+                const response = await fetch(`/api/chat/messages/${patientId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+                    }
+                });
+
+                const result = await response.json();
+                console.log('📜 Chat history loaded:', result);
+
+                if (result.success && result.messages && result.messages.length > 0) {
+                    console.log(`📜 Found ${result.messages.length} previous messages`);
+
+                    result.messages.forEach(msg => {
+                        const type = msg.sender_type === 'patient' ? 'patient' : 'doctor';
+                        const time = new Date(msg.created_at).toLocaleTimeString();
+
+                        const messagesContainer = document.getElementById('chatMessages');
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = `chat-message ${type}`;
+                        messageDiv.innerHTML = `
+                            <div class="message-content">${msg.message}</div>
+                            <div class="message-time">${time}</div>
+                        `;
+
+                        messagesContainer.appendChild(messageDiv);
+                    });
+
+                    // Scroll to bottom
+                    const messagesContainer = document.getElementById('chatMessages');
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                    console.log('✅ Chat history loaded successfully');
+                } else {
+                    console.log('📜 No previous messages found');
+                }
+            } catch (error) {
+                console.error('❌ Error loading chat history:', error);
+            }
+        }
+
+        // Display chat message
+        function displayChatMessage(data) {
+            console.log('💬 displayChatMessage called:', data);
+
+            // Deduplicate
+            const messageKey = `${data.message}-${data.created_at}`;
+            if (lastMessages.includes(messageKey)) return;
+            lastMessages.push(messageKey);
+            if (lastMessages.length > 10) lastMessages.shift();
+
+            if (activeChatSession && String(activeChatSession.patientId) === String(data.patientId)) {
+                // Chat window already open for this patient — just append the message
+                addChatMessageToWidget(data.message, 'patient');
+            } else {
+                // No chat window open — auto-open it so doctor can see & reply
+                console.log('🔔 Auto-opening chat window for new message from patient', data.patientId);
+                openChatWindow({
+                    patientId: data.patientId,
+                    patientName: data.patientName || 'Patient',
+                    sessionId: data.sessionId || `session_${data.patientId}_${Date.now()}`,
+                    chatSessionId: data.chatSessionId || null
+                });
+                // Append this live message after history loads
+                setTimeout(() => addChatMessageToWidget(data.message, 'patient'), 500);
+            }
+
+            // If doctor is on Chat section, refresh sessions list to update unread counts
+            if (typeof currentSection !== 'undefined' && currentSection === 'chat') {
+                loadAllChatSessions();
+            }
+        }
+
+        // Add message to chat widget
+        function addChatMessageToWidget(message, type) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${type}`;
+
+            const time = new Date().toLocaleTimeString();
+            messageDiv.innerHTML = `
+                <div class="message-content">${message}</div>
+                <div class="message-time">${time}</div>
+            `;
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Send message from doctor
+        async function sendDoctorMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            console.log('📤 Doctor sending message:', message);
+            console.log('📋 Active chat session:', activeChatSession);
+
+            if (!message || !activeChatSession) {
+                console.log('❌ Cannot send: no message or no active session');
+                return;
+            }
+
+            try {
+                console.log('🚀 Sending to /api/chat/send');
+                const response = await fetch('/api/chat/send', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${sessionStorage.getItem('token')}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        doctorId: activeChatSession.patientId, // This is actually the patient ID when doctor sends
+                        message: message
+                    })
+                });
+
+                console.log('📡 Response status:', response.status);
+                const result = await response.json();
+                console.log('📡 Response result:', result);
+
+                if (result.success) {
+                    console.log('✅ Message sent successfully');
+                    addChatMessageToWidget(message, 'doctor');
+                    input.value = '';
+                    input.focus();
+                } else {
+                    console.error('❌ Failed to send message:', result.message);
+                    showMessage('Failed to send message: ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('❌ Error sending message:', error);
+                showMessage('Error sending message: ' + error.message, 'error');
+            }
+        }
+
+        // Close chat widget
+        function closeChatWidget() {
+            document.getElementById('chatWidget').style.display = 'none';
+            activeChatSession = null;
+        }
+
+        // Initialize chat system when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeChatSystem();
+        });
+    </script>
+
+    <!-- Chat Widget -->
+    <div id="chatWidget" class="chat-widget" style="display: none;">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <i class="fas fa-comments"></i>
+                <span id="chatHeaderTitle">Chat with Patient</span>
+            </div>
+            <button class="chat-close-btn" onclick="closeChatWidget()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" placeholder="Type your message..."
+                onkeypress="if(event.key==='Enter') sendDoctorMessage()">
+            <button onclick="sendDoctorMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <style>
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 400px;
+            height: 600px;
+            max-height: 80vh;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            z-index: 10000;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-header-info i {
+            font-size: 18px;
+        }
+
+        .chat-close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .chat-messages {
+            flex: 1 1 auto;
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: #f7fafc;
+            min-height: 0;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-message.doctor {
+            align-items: flex-end;
+        }
+
+        .chat-message.patient {
+            align-items: flex-start;
+        }
+
+        .chat-message.system {
+            align-items: center;
+        }
+
+        .message-content {
+            padding: 10px 15px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .chat-message.doctor .message-content {
+            background: #667eea;
+            color: white;
+        }
+
+        .chat-message.patient .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e2e8f0;
+        }
+
+        .chat-message.system .message-content {
+            background: #ebf8ff;
+            color: #2c5282;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 5px;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+            background: white;
+            border-radius: 0 0 12px 12px;
+            flex-shrink: 0;
+            min-height: 60px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .chat-input-container input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 0;
+        }
+
+        .chat-input-container button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .chat-input-container button:hover {
+            background: #5a67d8;
+        }
+
+        .chat-sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-session-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-session-card:hover {
+            border-color: #667eea;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .session-info {
+            flex: 1;
+        }
+
+        .session-patient-name {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 4px;
+        }
+
+        .session-time {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .session-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-badge.closed {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status-badge.waiting {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .unread-badge {
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+        }
+    </style>
+</body>
+
+</html>
