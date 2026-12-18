@@ -61,3 +61,9 @@ Environment variables and sensitive credentials are not included in this reposit
 
 ## Project Type
 Final Year Major Project
+
+## Project Screenshots
+
+### Homepage
+
+![CareConnect Homepage](screenshots/homepage-full.png)
